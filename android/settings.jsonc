@@ -1,0 +1,276 @@
+// SPDX-FileCopyrightText: 2026 SharpEmu Emulator Project
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// the settings rows a SharpEmu build for android offers, drawn by wuffstation on its PS5 emulator
+// screen and sent on every launch. the format is wuffstation's docs/build-format.md. categories,
+// groups and icons follow the launcher's options (MainWindow.axaml); titles and summaries start
+// from its strings (Languages/en.json). each row sends its value the way LaunchConfiguration
+// does, BuildEnvironment for a variable and BuildArguments for an argument, and its id is the
+// launcher's name for the setting. every default is the one the launcher launches with
+// (PerGameSettings, GuiSettings), since the CLI fills a variable a launch leaves unset from them.
+{
+  "version": 1,
+  "categories": [
+    {
+      "title": "General",
+      "icon": "icons/tune.svg",
+      "rows": [
+        {
+          "id": "console_language",
+          "title": "Console language",
+          "summary": "The language the console reports to games.",
+          "type": "string",
+          "control": "dropdown",
+          "default": "EnglishUS",
+          "options": [
+            { "value": "Japanese", "label": "Japanese" },
+            { "value": "EnglishUS", "label": "English (United States)" },
+            { "value": "French", "label": "French (France)" },
+            { "value": "SpanishSpain", "label": "Spanish (Spain)" },
+            { "value": "German", "label": "German" },
+            { "value": "Italian", "label": "Italian" },
+            { "value": "Dutch", "label": "Dutch" },
+            { "value": "PortuguesePortugal", "label": "Portuguese (Portugal)" },
+            { "value": "Russian", "label": "Russian" },
+            { "value": "Korean", "label": "Korean" },
+            { "value": "ChineseTraditional", "label": "Chinese (Traditional)" },
+            { "value": "ChineseSimplified", "label": "Chinese (Simplified)" },
+            { "value": "Finnish", "label": "Finnish" },
+            { "value": "Swedish", "label": "Swedish" },
+            { "value": "Danish", "label": "Danish" },
+            { "value": "Norwegian", "label": "Norwegian" },
+            { "value": "Polish", "label": "Polish" },
+            { "value": "PortugueseBrazil", "label": "Portuguese (Brazil)" },
+            { "value": "EnglishUK", "label": "English (United Kingdom)" },
+            { "value": "Turkish", "label": "Turkish" },
+            { "value": "SpanishLatinAmerica", "label": "Spanish (Latin America)" },
+            { "value": "Arabic", "label": "Arabic" },
+            { "value": "FrenchCanada", "label": "French (Canada)" },
+            { "value": "Czech", "label": "Czech" },
+            { "value": "Hungarian", "label": "Hungarian" },
+            { "value": "Greek", "label": "Greek" },
+            { "value": "Romanian", "label": "Romanian" },
+            { "value": "Thai", "label": "Thai" },
+            { "value": "Vietnamese", "label": "Vietnamese" },
+            { "value": "Indonesian", "label": "Indonesian" },
+            { "value": "Ukrainian", "label": "Ukrainian" }
+          ],
+          "apply": { "arguments": ["--console-language={value}"] }
+        },
+        {
+          "id": "default_profile",
+          "title": "Default profile name",
+          "summary": "The name used when a game asks for text input.",
+          "type": "string",
+          "control": "text",
+          "default": "Sharp",
+          // the launcher's field holds 16 characters; 16 bytes keeps every name within it
+          "maxLength": 16,
+          "apply": { "env": "SHARPEMU_DEFAULT_PROFILE" }
+        }
+      ]
+    },
+    {
+      "title": "Graphics",
+      "icon": "icons/monitor.svg",
+      "rows": [
+        {
+          "id": "scaling_mode",
+          "title": "Scaling",
+          "summary": "Scale the game's image without changing its internal resolution.",
+          "type": "string",
+          "control": "dropdown",
+          "default": "fit",
+          "options": [
+            { "value": "fit", "label": "Fit" },
+            { "value": "cover", "label": "Cover" },
+            { "value": "stretch", "label": "Stretch" },
+            { "value": "integer", "label": "Integer" }
+          ],
+          "apply": { "arguments": ["--scaling={value}"] }
+        }
+        // no VSync row: the Odin's driver offers no Immediate, so off falls back to Mailbox as on
+        // does (Presenter.ChoosePresentMode) and the toggle changes nothing. no HDR output row
+        // either, until HDR is checked on an android panel
+      ],
+      "groups": [
+        {
+          "title": "Performance",
+          "rows": [
+            {
+              "id": "gpu_readbacks",
+              "title": "GPU readbacks",
+              "summary": "Full waits for values the GPU writes: most accurate, but it can stutter. Off goes on with the value already in memory: smoother, but some games can show graphics errors.",
+              "type": "string",
+              "control": "dropdown",
+              "default": "full",
+              "options": [
+                { "value": "full", "label": "Full" },
+                { "value": "off", "label": "Off" }
+              ],
+              "apply": { "env": "SHARPEMU_GPU_READBACKS" }
+            },
+            {
+              "id": "shader_prewarm",
+              "title": "Pre-compile shaders at startup",
+              "summary": "Compile the shaders recorded in earlier runs while the game starts. Turn off to skip that and compile as the game asks.",
+              "type": "bool",
+              "control": "toggle",
+              "default": true,
+              "apply": { "env": "SHARPEMU_SHADER_PREWARM" }
+            },
+            {
+              "id": "shader_prewarm_wait",
+              "title": "Hold the game until shaders are ready",
+              "summary": "Keep the splash screen up until the first shaders have compiled, so the opening frames do not hitch. Turn off to start immediately.",
+              "type": "bool",
+              "control": "toggle",
+              "default": true,
+              // the hold releases itself when nothing is prewarmed, so it only means something
+              // under the row above
+              "shownWhen": { "row": "shader_prewarm", "equals": true },
+              "apply": { "env": "SHARPEMU_SHADER_PREWARM_WAIT" }
+            },
+            {
+              "id": "pipeline_cache",
+              "title": "GPU pipeline archive",
+              "summary": "Save compiled GPU pipelines to disk so later launches skip compiling them. Uses disk space.",
+              "type": "bool",
+              "control": "toggle",
+              "default": true,
+              // the launcher's Automatic and Always on both keep the archive on linux, so one
+              // toggle says it: on leaves the variable unset, as Automatic does
+              "apply": { "env": "SHARPEMU_VK_PIPELINE_CACHE", "sendAs": { "true": null, "false": "0" } }
+            },
+            {
+              "id": "no_flip_pacing",
+              "title": "Unlock frame rate",
+              "summary": "Stop pacing frames to the display's refresh rate. The game can run faster than intended; meant for benchmarking.",
+              "type": "bool",
+              "control": "toggle",
+              "default": false,
+              "apply": { "env": "SHARPEMU_NO_FLIP_PACING" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Environment",
+      "icon": "icons/deployed_code.svg",
+      "groups": [
+        {
+          "title": "Debug",
+          "rows": [
+            {
+              "id": "strict_compute",
+              "title": "Strict shader checks",
+              "summary": "Stop on shader rejection checks for compute and draws. Turn off to skip the affected work, which can leave images missing or cause errors or stalls.",
+              "type": "bool",
+              "control": "toggle",
+              "default": true,
+              "apply": { "env": "SHARPEMU_STRICT_COMPUTE" }
+            },
+            {
+              "id": "skip_rt",
+              "title": "Skip ray-tracing shaders",
+              "summary": "Skip compute shaders that use ray tracing. This can remove effects or cause incorrect graphics.",
+              "type": "bool",
+              "control": "toggle",
+              "default": false,
+              "apply": { "env": "SHARPEMU_SKIP_RT" }
+            }
+          ]
+        },
+        {
+          "title": "General",
+          "rows": [
+            {
+              "id": "bink_playback_mode",
+              "title": "Bink video playback",
+              "summary": "Guest plays Bink videos with the game's own decoder. Skip skips them.",
+              "type": "string",
+              "control": "dropdown",
+              "default": "guest",
+              // no Host (FFmpeg): whether the build's FFmpeg loads and plays under android is
+              // unchecked, and so is Movie timing, which only that player reads
+              "options": [
+                { "value": "guest", "label": "Guest" },
+                { "value": "skip", "label": "Skip" }
+              ],
+              "apply": { "env": "SHARPEMU_BINK_MODE" }
+            },
+            {
+              "id": "bthid_unavailable",
+              "title": "Report Bluetooth HID as unavailable",
+              "summary": "For games whose wheel or force feedback middleware polls for it forever. Leave off normally: some games freeze when it fails to start.",
+              "type": "bool",
+              "control": "toggle",
+              "default": false,
+              "apply": { "env": "SHARPEMU_BTHID_UNAVAILABLE" }
+            },
+            {
+              "id": "disable_import_loop_guard",
+              "title": "Disable import loop guard",
+              "summary": "Leave a game running that repeats the same system calls in a loop. Turn off to end such a game with an error instead.",
+              "type": "bool",
+              "control": "toggle",
+              "default": true,
+              "apply": { "env": "SHARPEMU_DISABLE_IMPORT_LOOP_GUARD" }
+            }
+            // no Writable game folder row, until writes into a game reached through a folder
+            // grant are checked
+          ]
+        },
+        {
+          "title": "Compatibility",
+          "rows": [
+            {
+              "id": "tessellation",
+              "title": "Tessellation",
+              "summary": "Emulate the console's tessellation stage. Turn off if tessellated geometry looks wrong or draws slowly.",
+              "type": "bool",
+              "control": "toggle",
+              "default": true,
+              "apply": { "env": "SHARPEMU_GNM_TESSELLATION" }
+            },
+            {
+              "id": "ignore_guest_exceptions",
+              "title": "Ignore game exceptions",
+              "summary": "Quietly accept exceptions a game raises for itself instead of reporting them. Can get past a crash on load, and can hide real faults.",
+              "type": "bool",
+              "control": "toggle",
+              "default": false,
+              "apply": { "env": "SHARPEMU_IGNORE_GUEST_EXCEPTIONS" }
+            }
+          ]
+        },
+        {
+          "title": "Audio",
+          "rows": [
+            {
+              "id": "audio_latency",
+              "title": "Audio latency",
+              "summary": "How much sound is buffered before playback. Lower is more responsive but may crackle on a busy system.",
+              "type": "int",
+              "control": "slider",
+              "default": 60,
+              "options": [
+                { "value": 20, "label": "20 ms" },
+                { "value": 30, "label": "30 ms" },
+                { "value": 40, "label": "40 ms" },
+                { "value": 60, "label": "60 ms" },
+                { "value": 90, "label": "90 ms" },
+                { "value": 120, "label": "120 ms" },
+                { "value": 200, "label": "200 ms" }
+              ],
+              "apply": { "env": "SHARPEMU_AUDIO_LATENCY_MS" }
+            }
+          ]
+        }
+      ]
+    }
+    // no performance overlay row: wuffstation offers its own performance overlay for every
+    // emulator
+  ]
+}
