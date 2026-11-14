@@ -129,6 +129,14 @@ internal sealed unsafe class AndroidHostAudioStream : IHostAudioStream
             AAudioStreamBuilder_setSharingMode(builder, SharingModeShared);
             AAudioStreamBuilder_setPerformanceMode(builder, PerformanceModeLowLatency);
             AAudioStreamBuilder_setUsage(builder, UsageGame);
+            // The capacity is the most the buffer can ever hold, fixed when the stream opens, and
+            // left unasked the device picks its own — 32 ms on some — which caps the buffer size
+            // set below whatever the latency asked for.
+            var wantedCapacity = (long)_requestedSampleRate * _latencyMilliseconds / 1_000L;
+            if (wantedCapacity > 0)
+            {
+                AAudioStreamBuilder_setBufferCapacityInFrames(builder, (int)Math.Min(wantedCapacity, int.MaxValue));
+            }
 
             status = AAudioStreamBuilder_openStream(builder, out var stream);
             if (status != AAudioOk || stream == 0)
@@ -357,6 +365,9 @@ internal sealed unsafe class AndroidHostAudioStream : IHostAudioStream
 
     [DllImport(Library)]
     private static extern void AAudioStreamBuilder_setUsage(nint builder, int usage);
+
+    [DllImport(Library)]
+    private static extern void AAudioStreamBuilder_setBufferCapacityInFrames(nint builder, int numFrames);
 
     [DllImport(Library)]
     private static extern int AAudioStreamBuilder_openStream(nint builder, out nint stream);
