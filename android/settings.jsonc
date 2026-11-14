@@ -91,7 +91,7 @@
         }
         // no VSync row: the Odin's driver offers no Immediate, so off falls back to Mailbox as on
         // does (Presenter.ChoosePresentMode) and the toggle changes nothing. no HDR output row
-        // either, until HDR is checked on an android panel
+        // either: HDR on an android panel is unchecked
       ],
       "groups": [
         {
@@ -218,8 +218,8 @@
               "default": true,
               "apply": { "env": "SHARPEMU_DISABLE_IMPORT_LOOP_GUARD" }
             }
-            // no Writable game folder row, until writes into a game reached through a folder
-            // grant are checked
+            // no Writable game folder row: writes into a game reached through a folder grant are
+            // unchecked
           ]
         },
         {
