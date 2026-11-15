@@ -77,7 +77,7 @@
         {
           "id": "scaling_mode",
           "title": "Scaling",
-          "summary": "Scale the game's image without changing its internal resolution.",
+          "summary": "How the game's image is scaled without changing its internal resolution.",
           "type": "string",
           "control": "dropdown",
           "default": "fit",
@@ -100,7 +100,7 @@
             {
               "id": "gpu_readbacks",
               "title": "GPU readbacks",
-              "summary": "Full waits for values the GPU writes: most accurate, but it can stutter. Off goes on with the value already in memory: smoother, but some games can show graphics errors.",
+              "summary": "Full waits for the GPU to finish writing values: most accurate, though it can stutter. Off uses what is already in memory: smoother, but some games may show graphics errors.",
               "type": "string",
               "control": "dropdown",
               "default": "full",
@@ -113,7 +113,7 @@
             {
               "id": "shader_prewarm",
               "title": "Pre-compile shaders at startup",
-              "summary": "Compile the shaders recorded in earlier runs while the game starts. Turn off to skip that and compile as the game asks.",
+              "summary": "Compile shaders from earlier runs while the game starts. Turn off to compile them as the game needs them instead.",
               "type": "bool",
               "control": "toggle",
               "default": true,
@@ -122,7 +122,7 @@
             {
               "id": "shader_prewarm_wait",
               "title": "Hold the game until shaders are ready",
-              "summary": "Keep the splash screen up until the first shaders have compiled, so the opening frames do not hitch. Turn off to start immediately.",
+              "summary": "Turn off to start games immediately, which can cause initial stuttering.",
               "type": "bool",
               "control": "toggle",
               "default": true,
@@ -145,7 +145,7 @@
             {
               "id": "no_flip_pacing",
               "title": "Unlock frame rate",
-              "summary": "Stop pacing frames to the display's refresh rate. The game can run faster than intended; meant for benchmarking.",
+              "summary": "Stop pacing frames to the display's refresh rate. The game can run faster than intended.",
               "type": "bool",
               "control": "toggle",
               "default": false,
@@ -165,7 +165,7 @@
             {
               "id": "strict_compute",
               "title": "Strict shader checks",
-              "summary": "Stop on shader rejection checks for compute and draws. Turn off to skip the affected work, which can leave images missing or cause errors or stalls.",
+              "summary": "Stop when a compute or draw shader is rejected. Turn off to skip the affected work instead, which can cause missing visuals, errors, or stalls.",
               "type": "bool",
               "control": "toggle",
               "default": true,
@@ -212,7 +212,7 @@
             {
               "id": "disable_import_loop_guard",
               "title": "Disable import loop guard",
-              "summary": "Leave a game running that repeats the same system calls in a loop. Turn off to end such a game with an error instead.",
+              "summary": "Allow games to keep running when they repeat the same system calls in a loop.",
               "type": "bool",
               "control": "toggle",
               "default": true,
@@ -237,7 +237,7 @@
             {
               "id": "ignore_guest_exceptions",
               "title": "Ignore game exceptions",
-              "summary": "Quietly accept exceptions a game raises for itself instead of reporting them. Can get past a crash on load, and can hide real faults.",
+              "summary": "Quietly ignore exceptions raised by a game instead of reporting them. This can get past a crash on load, but it can also hide real faults.",
               "type": "bool",
               "control": "toggle",
               "default": false,
